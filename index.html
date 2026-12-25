@@ -392,7 +392,6 @@
   .m.c { background: var(--cySf); border-color: transparent; }
   .m.c .ml, .m.c .mv { color: var(--cyI); }
   
-  /* 动态状态色：与行动指南卡片保持一致 */
   .m[data-s=ok] { background: var(--brSf); border-color: transparent; }
   .m[data-s=ok] .ml, .m[data-s=ok] .mv, .m[data-s=ok] .m-std { color: var(--brI); }
   
@@ -406,7 +405,7 @@
   .m-std { 
     font-size: 11px; font-weight: 600; opacity: 0.85; 
     display: flex; align-items: center; gap: 4px; margin-top: 2px;
-    color: inherit; /* 继承父级卡片的颜色 */
+    color: inherit;
   }
 
   .m.pulse { animation: pulse .6s var(--ez); }
@@ -598,7 +597,6 @@
         <div class="m v" id="cf"><span class="ml" data-i="lbl_fat_label">体脂重量</span><span class="mv"><span id="fm">0.0</span><span class="mu">kg</span></span></div>
         <div class="m c" id="cm"><span class="ml" data-i="lbl_muscle_result">肌肉率</span><span class="mv"><span id="mr">0.0</span><span class="mu">%</span></span></div>
         
-        <!-- BMR 和 Body Water 卡片现在通过 data-s 动态变色 -->
         <div class="m" id="cb">
           <span class="ml" data-i="lbl_bmr_result">基础代谢率</span>
           <span class="mv"><span id="bmrRes">0</span><span class="mu">kcal</span></span>
@@ -617,9 +615,6 @@
 </div>
 
 <script type="module">
-/* ============================================================
- * § 1  配置常量
- * ============================================================ */
 const CONFIG = {
   limits: { height: { min: 140, max: 190 }, weight: { min: 0.1, max: 500 }, bodyfat: { min: 1, max: 75 } },
   ratePerMonth: 3,
@@ -645,9 +640,6 @@ const FIELD_META = {
 };
 const FIELD_ORDER = ['height', 'weight', 'bodyfat', 'muscle', 'bmr', 'bodywater'];
 
-/* ============================================================
- * § 2  文案（i18n）
- * ============================================================ */
 const I18N = {
   zh: {
     title: '智能健康分析助手', subtitle: '输入数据，精准评估',
@@ -705,9 +697,6 @@ const I18N = {
   },
 };
 
-/* ============================================================
- * § 3  DOM 引用
- * ============================================================ */
 const $  = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const dom = {
@@ -726,9 +715,6 @@ const dom = {
 };
 const fieldInputs = { height: dom.height, weight: dom.weight, bodyfat: dom.bodyfat, muscle: dom.muscle, bmr: dom.bmr, bodywater: dom.bodywater };
 
-/* ============================================================
- * § 4  应用状态
- * ============================================================ */
 const state = { 
   lang: 'zh', 
   theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', 
@@ -743,9 +729,6 @@ try {
   if (savedUser) state.user = JSON.parse(savedUser);
 } catch {}
 
-/* ============================================================
- * § 5  工具函数
- * ============================================================ */
 const fmt1 = n => n.toFixed(1);
 const fmtRange = (a, b) => `${Number.isInteger(a) ? a : fmt1(a)} – ${Number.isInteger(b) ? b : fmt1(b)}`;
 const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? '');
@@ -761,9 +744,15 @@ function decodeJwtResponse(token) {
   return JSON.parse(jsonPayload);
 }
 
-/* ============================================================
- * § 6  认证管理 (Google Sign-In)
- * ============================================================ */
+function renderGoogleButton() {
+  if (typeof google !== 'undefined' && google.accounts) {
+    google.accounts.id.renderButton(
+      document.getElementById('g_id_signin'),
+      { theme: state.theme === 'dark' ? 'filled_black' : 'outline', size: 'large', width: '100%', text: 'signin_with' }
+    );
+  }
+}
+
 function initGoogleAuth() {
   if (typeof google === 'undefined' || !google.accounts) {
     setTimeout(initGoogleAuth, 100);
@@ -787,10 +776,7 @@ function initGoogleAuth() {
       }
     });
     
-    google.accounts.id.renderButton(
-      document.getElementById('g_id_signin'),
-      { theme: state.theme === 'dark' ? 'filled_black' : 'outline', size: 'large', width: '100%', text: 'signin_with' }
-    );
+    renderGoogleButton();
   }
 }
 
@@ -817,6 +803,7 @@ function signOut() {
   }
   
   showLogin();
+  renderGoogleButton(); // 🔧 重新渲染 Google 登录按钮
 }
 
 function showApp() {
@@ -837,9 +824,6 @@ function showLogin() {
   dom.googleFallbackContainer.hidden = true;
 }
 
-/* ============================================================
- * § 7  业务计算
- * ============================================================ */
 function idealWeightRange(heightCm, gender) {
   const h = Math.min(190, Math.max(140, heightCm));
   const h1 = Math.floor(h); const h2 = Math.ceil(h); const t = h - h1;
@@ -876,9 +860,6 @@ function analyze({ gender, height, weight, bodyfat, muscle, bmr, bodywater }) {
   };
 }
 
-/* ============================================================
- * § 8  表单校验
- * ============================================================ */
 function syncForm() {
   const v = state.values; if (!v) return;
   const genderRadio = $(`input[name=gender][value=${v.gender}]`); if (genderRadio) genderRadio.checked = true;
@@ -903,9 +884,6 @@ function readForm() {
   values.gender = $('input[name=gender]:checked').value; return values;
 }
 
-/* ============================================================
- * § 9  视图切换与结果渲染
- * ============================================================ */
 function showResult() { dom.formView.hidden = true; dom.resultView.hidden = false; buildChipBar(); render(); haptic(12); }
 function showForm() { dom.resultView.hidden = true; dom.formView.hidden = false; haptic(8); }
 
@@ -936,17 +914,15 @@ function render() {
   dom.fm.textContent = fmt1(r.fatMass); 
   dom.mr.textContent = fmt1(r.muscleRatio);
   
-  // BMR 动态状态色
   dom.bmrRes.textContent = Math.round(r.bmr);
   const bmrIsGood = r.bmr >= r.stdBmrMin;
   dom.bmrStd.textContent = fill(t.std_bmr, { min: r.stdBmrMin });
-  dom.cb.dataset.s = bmrIsGood ? 'ok' : 'lose'; // 达标变绿(ok)，未达标变红(lose)
+  dom.cb.dataset.s = bmrIsGood ? 'ok' : 'lose';
 
-  // Body Water 动态状态色
   dom.bwRes.textContent = fmt1(r.bodywater);
   const bwIsGood = r.bodywater >= r.stdBwMin;
   dom.bwStd.textContent = fill(t.std_bw, { min: r.stdBwMin });
-  dom.cw.dataset.s = bwIsGood ? 'ok' : 'lose'; // 达标变绿(ok)，未达标变红(lose)
+  dom.cw.dataset.s = bwIsGood ? 'ok' : 'lose';
 }
 
 function pulseCard(field) {
@@ -963,9 +939,6 @@ function pulseCard(field) {
   card.classList.add('pulse'); 
 }
 
-/* ============================================================
- * § 10  数据胶囊条 & 内联编辑
- * ============================================================ */
 function chipContentHTML(field) {
   const t = I18N[state.lang]; const v = state.values;
   if (field === 'gender') { const isFemale = v.gender === 'female'; return `<span class="ci">${isFemale ? '♀' : '♂'}</span><span class="cl">${t.lbl_gender}</span><span class="cv">${isFemale ? t.lbl_female : t.lbl_male}</span>`; }
@@ -1022,9 +995,6 @@ function activateChip(chip) {
   openEditor(chip, field);
 }
 
-/* ============================================================
- * § 11  主题 / 语言
- * ============================================================ */
 function syncThemeMeta() {
   const t = I18N[state.lang]; const label = state.theme === 'dark' ? t.theme_light : t.theme_dark;
   dom.theme.setAttribute('aria-label', label); dom.theme.setAttribute('aria-pressed', String(state.theme === 'dark'));
@@ -1037,11 +1007,15 @@ function applyI18n() {
   syncThemeMeta(); if (state.values && !dom.resultView.hidden) buildChipBar();
 }
 function setLang(lang) { if (lang === state.lang) return; state.lang = lang; try { localStorage.setItem('sha-lang', lang); } catch {} applyI18n(); if (state.result && !dom.resultView.hidden) render(); }
-function setTheme(theme) { state.theme = theme; document.documentElement.dataset.theme = theme; try { localStorage.setItem('sha-theme', theme); } catch {} syncThemeMeta(); }
+function setTheme(theme) { 
+  state.theme = theme; 
+  document.documentElement.dataset.theme = theme; 
+  try { localStorage.setItem('sha-theme', theme); } catch {} 
+  syncThemeMeta(); 
+  // 🔧 切换主题时重新渲染 Google 按钮以适配新主题
+  if (!state.user) renderGoogleButton();
+}
 
-/* ============================================================
- * § 12  事件绑定
- * ============================================================ */
 dom.form.addEventListener('submit', e => { e.preventDefault(); const values = readForm(); if (!values) return; state.values = values; state.result = analyze(values); showResult(); });
 function clearAll() { document.activeElement?.blur?.(); for (const key of FIELD_ORDER) fieldInputs[key].value = ''; $('input[name=gender][value=female]').checked = true; clearErrors(); state.values = null; state.result = null; dom.sbar.replaceChildren(); dom.sbar.hidden = true; showForm(); haptic(10); }
 dom.clear.addEventListener('click', clearAll); dom.backToForm.addEventListener('click', showForm);
@@ -1057,9 +1031,6 @@ dom.showPromptBtn.addEventListener('click', () => {
 });
 for (const key of FIELD_ORDER) { const input = fieldInputs[key]; input.addEventListener('input', () => { input.classList.remove('bad'); input.removeAttribute('aria-invalid'); dom.err.hidden = true; }); }
 
-/* ============================================================
- * § 13  初始化
- * ============================================================ */
 syncThemeMeta(); applyI18n(); initGoogleAuth();
 </script>
 </body>
