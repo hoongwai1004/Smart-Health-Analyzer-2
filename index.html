@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="输入身高、体重、体脂率与肌肉量，快速评估体重状态与达标时间。">
+<meta name="description" content="输入身高、体重、体脂率、肌肉量、基础代谢率与身体水分，快速评估体重状态与达标时间。">
 <meta name="theme-color" content="#10b981">
 <meta name="format-detection" content="telephone=no">
 <!-- Google Identity Services -->
@@ -122,7 +122,6 @@
   .btitle small { font-size: 10.5px; font-weight: 600; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bacts { display: flex; gap: 4px; align-items: center; }
   
-  /* User Profile in Header */
   .user-info { display: flex; align-items: center; gap: 8px; margin-right: 4px; padding-right: 8px; border-right: 1px solid var(--line); }
   .user-avatar { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); object-fit: cover; background: var(--card2); }
   .user-name { font-size: 13px; font-weight: 700; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx); }
@@ -162,7 +161,6 @@
   .view-container[hidden] { display: none; }
   @keyframes viewIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Login View Styles */
   .login-view {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; padding: 32px 24px; height: 100%;
@@ -393,6 +391,8 @@
   .m.v .ml, .m.v .mv { color: var(--viI); }
   .m.c { background: var(--cySf); border-color: transparent; }
   .m.c .ml, .m.c .mv { color: var(--cyI); }
+  .m.am { background: var(--amSf); border-color: transparent; }
+  .m.am .ml, .m.am .mv { color: var(--amI); }
   
   .ml { font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--mut); }
   .mv { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px; font-size: 24px; font-weight: 900; line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
@@ -468,7 +468,6 @@
         <h2 class="login-title" data-i="login_title">欢迎使用</h2>
         <p class="login-sub" data-i="login_subtitle">请登录以访问您的智能健康分析助手</p>
         
-        <!-- Google Sign-In Button Container -->
         <div id="g_id_signin" style="display: flex; justify-content: center; margin-bottom: 8px;"></div>
         <div id="googleFallbackContainer" hidden>
           <p style="font-size: 12px; color: var(--mut);">If the prompt doesn't appear, <button type="button" id="showPromptBtn" style="color: var(--brI); text-decoration: underline; background: none; border: none; font: inherit; cursor: pointer;">click here</button> to sign in.</p>
@@ -503,12 +502,20 @@
               <div class="iw"><input id="weight" type="number" inputmode="decimal" step="0.1" min="1" data-ph="ph_weight" placeholder="60.5"><span class="un">kg</span></div>
             </div>
             <div class="fld">
-              <label class="flbl" for="bodyfat"><span data-i="lbl_bodyfat">体脂率</span></label>
+              <label class="flbl" for="bodyfat"><span data-i="lbl_bodyfat">体脂率</span><span class="hint">1–75</span></label>
               <div class="iw"><input id="bodyfat" type="number" inputmode="decimal" step="0.1" min="1" max="75" data-ph="ph_bodyfat" placeholder="20.5"><span class="un">%</span></div>
             </div>
             <div class="fld">
-              <label class="flbl" for="muscle"><span data-i="lbl_muscle">肌肉量</span></label>
+              <label class="flbl" for="muscle"><span data-i="lbl_muscle">肌肉量</span><span class="hint">> 0</span></label>
               <div class="iw"><input id="muscle" type="number" inputmode="decimal" step="0.1" min="0.1" data-ph="ph_muscle" placeholder="35.5"><span class="un">kg</span></div>
+            </div>
+            <div class="fld">
+              <label class="flbl" for="bmr"><span data-i="lbl_bmr">基础代谢率</span><span class="hint">500–5000</span></label>
+              <div class="iw"><input id="bmr" type="number" inputmode="numeric" step="1" min="500" max="5000" data-ph="ph_bmr" placeholder="1400"><span class="un">kcal</span></div>
+            </div>
+            <div class="fld">
+              <label class="flbl" for="bodywater"><span data-i="lbl_bodywater">身体水分</span><span class="hint">10–80</span></label>
+              <div class="iw"><input id="bodywater" type="number" inputmode="decimal" step="0.1" min="10" max="80" data-ph="ph_bodywater" placeholder="55.5"><span class="un">%</span></div>
             </div>
           </div>
           <p class="err" id="err" role="alert" hidden></p>
@@ -578,6 +585,8 @@
       <div class="mt">
         <div class="m v" id="cf"><span class="ml" data-i="lbl_fat_label">体脂重量</span><span class="mv"><span id="fm">0.0</span><span class="mu">kg</span></span></div>
         <div class="m c" id="cm"><span class="ml" data-i="lbl_muscle_result">肌肉率</span><span class="mv"><span id="mr">0.0</span><span class="mu">%</span></span></div>
+        <div class="m am" id="cb"><span class="ml" data-i="lbl_bmr_result">基础代谢率</span><span class="mv"><span id="bmrRes">0</span><span class="mu">kcal</span></span></div>
+        <div class="m c" id="cw"><span class="ml" data-i="lbl_bodywater_result">身体水分</span><span class="mv"><span id="bwRes">0.0</span><span class="mu">%</span></span></div>
       </div>
 
       <button type="button" class="btn bg" id="backToForm" style="margin-top: 16px;" data-i="btn_edit_full">重新编辑数据</button>
@@ -609,8 +618,10 @@ const FIELD_META = {
   weight: { min: 1, max: 500, step: .5, unit: 'kg', i18n: 'lbl_weight', valid: v => v > 0 && v <= 500 },
   bodyfat: { min: 1, max: 75, step: .5, unit: '%', i18n: 'lbl_bodyfat', valid: v => v >= 1 && v <= 75 },
   muscle: { min: .1, max: 500, step: .5, unit: 'kg', i18n: 'lbl_muscle', valid: v => v > 0 },
+  bmr: { min: 500, max: 5000, step: 1, unit: 'kcal', i18n: 'lbl_bmr', valid: v => v >= 500 && v <= 5000 },
+  bodywater: { min: 10, max: 80, step: .1, unit: '%', i18n: 'lbl_bodywater', valid: v => v >= 10 && v <= 80 },
 };
-const FIELD_ORDER = ['height', 'weight', 'bodyfat', 'muscle'];
+const FIELD_ORDER = ['height', 'weight', 'bodyfat', 'muscle', 'bmr', 'bodywater'];
 
 /* ============================================================
  * § 2  文案（i18n）
@@ -623,13 +634,14 @@ const I18N = {
     login_privacy: '您的健康数据仅在本地浏览器中处理，我们不会上传或存储您的身体指标。',
     form_title: '你的身体数据', form_hint: '全部为必填',
     lbl_gender: '性别', lbl_female: '女性', lbl_male: '男性',
-    lbl_height: '身高', lbl_weight: '当前体重', lbl_bodyfat: '体脂率', lbl_muscle: '肌肉量',
-    ph_height: '165', ph_weight: '60.5', ph_bodyfat: '20.5', ph_muscle: '35.5',
+    lbl_height: '身高', lbl_weight: '当前体重', lbl_bodyfat: '体脂率', lbl_muscle: '肌肉量', lbl_bmr: '基础代谢率', lbl_bodywater: '身体水分',
+    ph_height: '165', ph_weight: '60.5', ph_bodyfat: '20.5', ph_muscle: '35.5', ph_bmr: '1400', ph_bodywater: '55.5',
     btn_calc: '开始分析', btn_clear: '清除数据', btn_edit_full: '重新编辑数据',
     btn_cancel: '取消', btn_confirm: '确定', edit_hint: '轻触任一数值即可修改',
     err_height: '请输入 140–190 之间的身高。', err_weight: '请输入有效的体重（大于 0）。',
     err_bodyfat: '请输入 1–75 之间的体脂率。', err_muscle: '请输入有效的肌肉量（大于 0）。',
-    err_muscle_big: '肌肉量不能大于或等于总体重。', err_range: '请输入 {min} – {max} {unit} 之间的数值。',
+    err_muscle_big: '肌肉量不能大于或等于总体重。', err_bmr: '请输入 500–5000 之间的基础代谢率。', err_bodywater: '请输入 10–80 之间的身体水分百分比。',
+    err_range: '请输入 {min} – {max} {unit} 之间的数值。',
     bmi_label: 'BMI', bmi_under: '偏瘦', bmi_normal: '正常', bmi_over: '偏重', bmi_obese: '肥胖',
     bmi_short_under: '偏瘦', bmi_short_normal: '正常', bmi_short_over: '偏重', bmi_short_obese: '肥胖',
     bmi_range_under: '低于 18.5', bmi_range_normal: '18.5 – 25', bmi_range_over: '25 – 30', bmi_range_obese: '高于 30',
@@ -637,6 +649,7 @@ const I18N = {
     status_lose_sub: '超出标准体重上限', status_gain_sub: '低于标准体重下限',
     status_ok_sub: '当前 {w} kg 处于标准范围内，继续保持',
     lbl_fat_label: '体脂重量', lbl_muscle_result: '肌肉率', lbl_ideal_label: '标准体重区间',
+    lbl_bmr_result: '基础代谢率', lbl_bodywater_result: '身体水分',
     goal_weight_label: '需调整体重', goal_time_label: '预计所需时间',
     time_unit_months: '个月', time_sub_weeks: '约 {weeks} 周', time_ok: '已达标，保持即可',
   },
@@ -647,13 +660,14 @@ const I18N = {
     login_privacy: 'Your health data is processed locally in your browser. We do not upload or store your body metrics.',
     form_title: 'Your Body Data', form_hint: 'All fields required',
     lbl_gender: 'Gender', lbl_female: 'Female', lbl_male: 'Male',
-    lbl_height: 'Height', lbl_weight: 'Weight', lbl_bodyfat: 'Body Fat', lbl_muscle: 'Muscle',
-    ph_height: '165', ph_weight: '60.5', ph_bodyfat: '20.5', ph_muscle: '35.5',
+    lbl_height: 'Height', lbl_weight: 'Weight', lbl_bodyfat: 'Body Fat', lbl_muscle: 'Muscle', lbl_bmr: 'BMR', lbl_bodywater: 'Body Water',
+    ph_height: '165', ph_weight: '60.5', ph_bodyfat: '20.5', ph_muscle: '35.5', ph_bmr: '1400', ph_bodywater: '55.5',
     btn_calc: 'Analyze', btn_clear: 'Clear All', btn_edit_full: 'Edit Data',
     btn_cancel: 'Cancel', btn_confirm: 'Confirm', edit_hint: 'Tap any value to edit',
     err_height: 'Please enter a height between 140 and 190 cm.', err_weight: 'Please enter a valid weight (greater than 0).',
     err_bodyfat: 'Please enter a body fat percentage between 1 and 75.', err_muscle: 'Please enter a valid muscle mass (greater than 0).',
-    err_muscle_big: 'Muscle mass cannot be equal to or greater than total weight.', err_range: 'Enter a value between {min} and {max} {unit}.',
+    err_muscle_big: 'Muscle mass cannot be equal to or greater than total weight.', err_bmr: 'Please enter a BMR between 500 and 5000 kcal.', err_bodywater: 'Please enter a body water percentage between 10 and 80.',
+    err_range: 'Enter a value between {min} and {max} {unit}.',
     bmi_label: 'BMI', bmi_under: 'Underweight', bmi_normal: 'Normal', bmi_over: 'Overweight', bmi_obese: 'Obese',
     bmi_short_under: 'Under', bmi_short_normal: 'Normal', bmi_short_over: 'Over', bmi_short_obese: 'Obese',
     bmi_range_under: 'Below 18.5', bmi_range_normal: '18.5 – 25', bmi_range_over: '25 – 30', bmi_range_obese: 'Above 30',
@@ -661,6 +675,7 @@ const I18N = {
     status_lose_sub: 'Above the healthy upper limit', status_gain_sub: 'Below the healthy lower limit',
     status_ok_sub: 'Currently {w} kg — nicely within the healthy range',
     lbl_fat_label: 'Fat Mass', lbl_muscle_result: 'Muscle Ratio', lbl_ideal_label: 'Ideal Weight Range',
+    lbl_bmr_result: 'BMR', lbl_bodywater_result: 'Body Water',
     goal_weight_label: 'Weight to Change', goal_time_label: 'Estimated Time',
     time_unit_months: 'months', time_sub_weeks: '≈ {weeks} weeks', time_ok: 'On target — keep it up',
   },
@@ -677,14 +692,15 @@ const dom = {
   userInfo: $('#userInfo'), userAvatar: $('#userAvatar'), userName: $('#userName'),
   signOutBtn: $('#signOutBtn'), showPromptBtn: $('#showPromptBtn'),
   form: $('#form'), err: $('#err'), clear: $('#clear'), backToForm: $('#backToForm'),
-  height: $('#height'), weight: $('#weight'), bodyfat: $('#bodyfat'), muscle: $('#muscle'),
+  height: $('#height'), weight: $('#weight'), bodyfat: $('#bodyfat'), muscle: $('#muscle'), bmr: $('#bmr'), bodywater: $('#bodywater'),
   sbar: $('#sbar'), googleFallbackContainer: $('#googleFallbackContainer'),
   bh: $('#bh'), bhn: $('#bhn'), bhc: $('#bhc'), bhr: $('#bhr'), bsm: $('#bsm'),
   actionCard: $('#actionCard'), stt: $('#stt'), stsub: $('#stsub'),
   acDataGrid: $('#acDataGrid'), gw: $('#gw'), gt: $('#gt'), gs: $('#gs'),
-  cf: $('#cf'), cm: $('#cm'), ci: $('#ci'), fm: $('#fm'), mr: $('#mr'), ir: $('#ir'),
+  cf: $('#cf'), cm: $('#cm'), cb: $('#cb'), cw: $('#cw'), ci: $('#ci'), fm: $('#fm'), mr: $('#mr'), ir: $('#ir'),
+  bmrRes: $('#bmrRes'), bwRes: $('#bwRes')
 };
-const fieldInputs = { height: dom.height, weight: dom.weight, bodyfat: dom.bodyfat, muscle: dom.muscle };
+const fieldInputs = { height: dom.height, weight: dom.weight, bodyfat: dom.bodyfat, muscle: dom.muscle, bmr: dom.bmr, bodywater: dom.bodywater };
 
 /* ============================================================
  * § 4  应用状态
@@ -692,7 +708,7 @@ const fieldInputs = { height: dom.height, weight: dom.weight, bodyfat: dom.bodyf
 const state = { 
   lang: 'zh', 
   theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', 
-  user: null, // { name, email, picture }
+  user: null,
   values: null, 
   result: null 
 };
@@ -712,7 +728,6 @@ const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? '
 const haptic = (pattern = 8) => { try { navigator.vibrate?.(pattern); } catch {} };
 const shake = el => el.animate([{ translate: '0' }, { translate: '-4px' }, { translate: '4px' }, { translate: '0' }], { duration: 280, easing: 'ease-in-out' });
 
-// Decode Google JWT
 function decodeJwtResponse(token) {
   const base64Url = token.split('.')[1];
   const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -731,11 +746,10 @@ function initGoogleAuth() {
     return;
   }
   
-  // ⚠️ REPLACE 'YOUR_GOOGLE_CLIENT_ID' WITH YOUR ACTUAL GOOGLE CLOUD CLIENT ID
   google.accounts.id.initialize({
-    client_id: 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com',
+    client_id: '126222850989-j49s291c3ni3jcmds1luh1uhpgc06fh2.apps.googleusercontent.com',
     callback: handleGoogleCredential,
-    auto_select: true, // Keeps user signed in if they haven't explicitly signed out
+    auto_select: true,
     cancel_on_tap_outside: false
   });
 
@@ -743,14 +757,12 @@ function initGoogleAuth() {
     showApp();
   } else {
     showLogin();
-    // Try One Tap first
     google.accounts.id.prompt((notification) => {
       if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
         dom.googleFallbackContainer.hidden = false;
       }
     });
     
-    // Render fallback button
     google.accounts.id.renderButton(
       document.getElementById('g_id_signin'),
       { theme: state.theme === 'dark' ? 'filled_black' : 'outline', size: 'large', width: '100%', text: 'signin_with' }
@@ -776,7 +788,6 @@ function signOut() {
   state.result = null;
   localStorage.removeItem('sha-user');
   
-  // Tell Google not to auto-select next time
   if (typeof google !== 'undefined' && google.accounts) {
     google.accounts.id.disableAutoSelect();
   }
@@ -820,13 +831,19 @@ function bmiCategory(bmi) {
   if (bmi < CONFIG.cdc.obese) return 'over';
   return 'obese';
 }
-function analyze({ gender, height, weight, bodyfat, muscle }) {
+function analyze({ gender, height, weight, bodyfat, muscle, bmr, bodywater }) {
   const [idealMin, idealMax] = idealWeightRange(height, gender);
   const bmi = weight / (height / 100) ** 2;
   const mode = weight < idealMin ? 'gain' : weight > idealMax ? 'lose' : 'ok';
   const diff = mode === 'gain' ? idealMin - weight : mode === 'lose' ? weight - idealMax : 0;
   const months = diff > 0 ? Math.ceil(diff / CONFIG.ratePerMonth) : 0;
-  return { weight, mode, diff, months, weeks: months * 4, idealMin, idealMax, bmi, bmiCat: bmiCategory(bmi), fatMass: weight * bodyfat / 100, muscleRatio: muscle / weight * 100 };
+  return { 
+    weight, mode, diff, months, weeks: months * 4, idealMin, idealMax, bmi, bmiCat: bmiCategory(bmi), 
+    fatMass: weight * bodyfat / 100, 
+    muscleRatio: muscle / weight * 100,
+    bmr,
+    bodywater
+  };
 }
 
 /* ============================================================
@@ -836,6 +853,7 @@ function syncForm() {
   const v = state.values; if (!v) return;
   const genderRadio = $(`input[name=gender][value=${v.gender}]`); if (genderRadio) genderRadio.checked = true;
   dom.height.value = v.height; dom.weight.value = v.weight; dom.bodyfat.value = v.bodyfat; dom.muscle.value = v.muscle;
+  dom.bmr.value = v.bmr; dom.bodywater.value = v.bodywater;
 }
 function showError(key, input) {
   dom.err.textContent = I18N[state.lang][key] ?? key; dom.err.hidden = false; shake(dom.err); haptic([20, 40, 20]);
@@ -885,12 +903,24 @@ function render() {
     dom.gs.textContent = fill(t.time_sub_weeks, { weeks: r.weeks });
   }
 
-  dom.fm.textContent = fmt1(r.fatMass); dom.mr.textContent = fmt1(r.muscleRatio);
+  dom.fm.textContent = fmt1(r.fatMass); 
+  dom.mr.textContent = fmt1(r.muscleRatio);
+  dom.bmrRes.textContent = Math.round(r.bmr);
+  dom.bwRes.textContent = fmt1(r.bodywater);
 }
 
 function pulseCard(field) {
-  const card = field === 'bodyfat' ? dom.cf : field === 'muscle' ? dom.cm : null;
-  if (!card) return; card.classList.remove('pulse'); void card.offsetWidth; card.classList.add('pulse');
+  const cardMap = { 
+    bodyfat: dom.cf, 
+    muscle: dom.cm, 
+    bmr: dom.cb, 
+    bodywater: dom.cw 
+  };
+  const card = cardMap[field];
+  if (!card) return; 
+  card.classList.remove('pulse'); 
+  void card.offsetWidth; 
+  card.classList.add('pulse'); 
 }
 
 /* ============================================================
@@ -918,7 +948,7 @@ function openEditor(chip, field) {
   if (chip.classList.contains('edit')) return;
   const t = I18N[state.lang]; const meta = FIELD_META[field]; const current = state.values[field];
   chip.classList.add('edit'); chip.removeAttribute('role'); chip.removeAttribute('tabindex');
-  chip.innerHTML = `<div class="ed" role="group"><div class="edh"><span class="edl">${t[meta.i18n]}</span><span class="edr">${fmtRange(meta.min, meta.max)} ${meta.unit}</span></div><div class="edf"><button type="button" class="eds" data-s="-1">−</button><input class="edi" type="number" inputmode="decimal" step="${meta.step}" min="${meta.min}" max="${meta.max}" value="${current}"><span class="edu">${meta.unit}</span><button type="button" class="eds" data-s="1">+</button></div><p class="ede" hidden></p><div class="eda"><button type="button" class="edb g" data-a="cancel">${t.btn_cancel}</button><button type="button" class="edb p" data-a="confirm">${t.btn_confirm}</button></div></div>`;
+  chip.innerHTML = `<div class="ed" role="group"><div class="edh"><span class="edl">${t[meta.i18n]}</span><span class="edr">${fmtRange(meta.min, meta.max)} ${meta.unit}</span></div><div class="edf"><button type="button" class="eds" data-s="-1">−</button><input class="edi" type="number" inputmode="${meta.step === 1 ? 'numeric' : 'decimal'}" step="${meta.step}" min="${meta.min}" max="${meta.max}" value="${current}"><span class="edu">${meta.unit}</span><button type="button" class="eds" data-s="1">+</button></div><p class="ede" hidden></p><div class="eda"><button type="button" class="edb g" data-a="cancel">${t.btn_cancel}</button><button type="button" class="edb p" data-a="confirm">${t.btn_confirm}</button></div></div>`;
   const input = chip.querySelector('.edi'); const errEl = chip.querySelector('.ede');
   requestAnimationFrame(() => { input.focus(); input.select(); }); let settled = false;
   const validate = () => {
