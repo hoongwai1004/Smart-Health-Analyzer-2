@@ -391,19 +391,23 @@
   .m.v .ml, .m.v .mv { color: var(--viI); }
   .m.c { background: var(--cySf); border-color: transparent; }
   .m.c .ml, .m.c .mv { color: var(--cyI); }
-  .m.am { background: var(--amSf); border-color: transparent; }
-  .m.am .ml, .m.am .mv { color: var(--amI); }
+  
+  /* 动态状态色：与行动指南卡片保持一致 */
+  .m[data-s=ok] { background: var(--brSf); border-color: transparent; }
+  .m[data-s=ok] .ml, .m[data-s=ok] .mv, .m[data-s=ok] .m-std { color: var(--brI); }
+  
+  .m[data-s=lose] { background: var(--dgSf); border-color: transparent; }
+  .m[data-s=lose] .ml, .m[data-s=lose] .mv, .m[data-s=lose] .m-std { color: var(--dgI); }
   
   .ml { font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--mut); }
   .mv { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px; font-size: 24px; font-weight: 900; line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
   .mu { font-size: 13px; font-weight: 700; opacity: .6; }
   
   .m-std { 
-    font-size: 11px; font-weight: 600; color: var(--mut); opacity: 0.85; 
+    font-size: 11px; font-weight: 600; opacity: 0.85; 
     display: flex; align-items: center; gap: 4px; margin-top: 2px;
+    color: inherit; /* 继承父级卡片的颜色 */
   }
-  .m-std.good { color: var(--brI); }
-  .m-std.bad { color: var(--dgI); }
 
   .m.pulse { animation: pulse .6s var(--ez); }
   @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.02); } 100% { transform: scale(1); } }
@@ -593,12 +597,14 @@
       <div class="mt">
         <div class="m v" id="cf"><span class="ml" data-i="lbl_fat_label">体脂重量</span><span class="mv"><span id="fm">0.0</span><span class="mu">kg</span></span></div>
         <div class="m c" id="cm"><span class="ml" data-i="lbl_muscle_result">肌肉率</span><span class="mv"><span id="mr">0.0</span><span class="mu">%</span></span></div>
-        <div class="m am" id="cb">
+        
+        <!-- BMR 和 Body Water 卡片现在通过 data-s 动态变色 -->
+        <div class="m" id="cb">
           <span class="ml" data-i="lbl_bmr_result">基础代谢率</span>
           <span class="mv"><span id="bmrRes">0</span><span class="mu">kcal</span></span>
           <span class="m-std" id="bmrStd"></span>
         </div>
-        <div class="m c" id="cw">
+        <div class="m" id="cw">
           <span class="ml" data-i="lbl_bodywater_result">身体水分</span>
           <span class="mv"><span id="bwRes">0.0</span><span class="mu">%</span></span>
           <span class="m-std" id="bwStd"></span>
@@ -930,15 +936,17 @@ function render() {
   dom.fm.textContent = fmt1(r.fatMass); 
   dom.mr.textContent = fmt1(r.muscleRatio);
   
+  // BMR 动态状态色
   dom.bmrRes.textContent = Math.round(r.bmr);
   const bmrIsGood = r.bmr >= r.stdBmrMin;
   dom.bmrStd.textContent = fill(t.std_bmr, { min: r.stdBmrMin });
-  dom.bmrStd.className = 'm-std ' + (bmrIsGood ? 'good' : 'bad');
+  dom.cb.dataset.s = bmrIsGood ? 'ok' : 'lose'; // 达标变绿(ok)，未达标变红(lose)
 
+  // Body Water 动态状态色
   dom.bwRes.textContent = fmt1(r.bodywater);
   const bwIsGood = r.bodywater >= r.stdBwMin;
   dom.bwStd.textContent = fill(t.std_bw, { min: r.stdBwMin });
-  dom.bwStd.className = 'm-std ' + (bwIsGood ? 'good' : 'bad');
+  dom.cw.dataset.s = bwIsGood ? 'ok' : 'lose'; // 达标变绿(ok)，未达标变红(lose)
 }
 
 function pulseCard(field) {
