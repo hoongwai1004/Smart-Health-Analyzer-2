@@ -397,6 +397,14 @@
   .ml { font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--mut); }
   .mv { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px; font-size: 24px; font-weight: 900; line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
   .mu { font-size: 13px; font-weight: 700; opacity: .6; }
+  
+  .m-std { 
+    font-size: 11px; font-weight: 600; color: var(--mut); opacity: 0.85; 
+    display: flex; align-items: center; gap: 4px; margin-top: 2px;
+  }
+  .m-std.good { color: var(--brI); }
+  .m-std.bad { color: var(--dgI); }
+
   .m.pulse { animation: pulse .6s var(--ez); }
   @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.02); } 100% { transform: scale(1); } }
 }
@@ -585,8 +593,16 @@
       <div class="mt">
         <div class="m v" id="cf"><span class="ml" data-i="lbl_fat_label">体脂重量</span><span class="mv"><span id="fm">0.0</span><span class="mu">kg</span></span></div>
         <div class="m c" id="cm"><span class="ml" data-i="lbl_muscle_result">肌肉率</span><span class="mv"><span id="mr">0.0</span><span class="mu">%</span></span></div>
-        <div class="m am" id="cb"><span class="ml" data-i="lbl_bmr_result">基础代谢率</span><span class="mv"><span id="bmrRes">0</span><span class="mu">kcal</span></span></div>
-        <div class="m c" id="cw"><span class="ml" data-i="lbl_bodywater_result">身体水分</span><span class="mv"><span id="bwRes">0.0</span><span class="mu">%</span></span></div>
+        <div class="m am" id="cb">
+          <span class="ml" data-i="lbl_bmr_result">基础代谢率</span>
+          <span class="mv"><span id="bmrRes">0</span><span class="mu">kcal</span></span>
+          <span class="m-std" id="bmrStd"></span>
+        </div>
+        <div class="m c" id="cw">
+          <span class="ml" data-i="lbl_bodywater_result">身体水分</span>
+          <span class="mv"><span id="bwRes">0.0</span><span class="mu">%</span></span>
+          <span class="m-std" id="bwStd"></span>
+        </div>
       </div>
 
       <button type="button" class="btn bg" id="backToForm" style="margin-top: 16px;" data-i="btn_edit_full">重新编辑数据</button>
@@ -650,6 +666,7 @@ const I18N = {
     status_ok_sub: '当前 {w} kg 处于标准范围内，继续保持',
     lbl_fat_label: '体脂重量', lbl_muscle_result: '肌肉率', lbl_ideal_label: '标准体重区间',
     lbl_bmr_result: '基础代谢率', lbl_bodywater_result: '身体水分',
+    std_bmr: '标准最低: {min} kcal', std_bw: '标准最低: {min}%',
     goal_weight_label: '需调整体重', goal_time_label: '预计所需时间',
     time_unit_months: '个月', time_sub_weeks: '约 {weeks} 周', time_ok: '已达标，保持即可',
   },
@@ -676,6 +693,7 @@ const I18N = {
     status_ok_sub: 'Currently {w} kg — nicely within the healthy range',
     lbl_fat_label: 'Fat Mass', lbl_muscle_result: 'Muscle Ratio', lbl_ideal_label: 'Ideal Weight Range',
     lbl_bmr_result: 'BMR', lbl_bodywater_result: 'Body Water',
+    std_bmr: 'Min standard: {min} kcal', std_bw: 'Min standard: {min}%',
     goal_weight_label: 'Weight to Change', goal_time_label: 'Estimated Time',
     time_unit_months: 'months', time_sub_weeks: '≈ {weeks} weeks', time_ok: 'On target — keep it up',
   },
@@ -698,7 +716,7 @@ const dom = {
   actionCard: $('#actionCard'), stt: $('#stt'), stsub: $('#stsub'),
   acDataGrid: $('#acDataGrid'), gw: $('#gw'), gt: $('#gt'), gs: $('#gs'),
   cf: $('#cf'), cm: $('#cm'), cb: $('#cb'), cw: $('#cw'), ci: $('#ci'), fm: $('#fm'), mr: $('#mr'), ir: $('#ir'),
-  bmrRes: $('#bmrRes'), bwRes: $('#bwRes')
+  bmrRes: $('#bmrRes'), bwRes: $('#bwRes'), bmrStd: $('#bmrStd'), bwStd: $('#bwStd')
 };
 const fieldInputs = { height: dom.height, weight: dom.weight, bodyfat: dom.bodyfat, muscle: dom.muscle, bmr: dom.bmr, bodywater: dom.bodywater };
 
@@ -837,12 +855,18 @@ function analyze({ gender, height, weight, bodyfat, muscle, bmr, bodywater }) {
   const mode = weight < idealMin ? 'gain' : weight > idealMax ? 'lose' : 'ok';
   const diff = mode === 'gain' ? idealMin - weight : mode === 'lose' ? weight - idealMax : 0;
   const months = diff > 0 ? Math.ceil(diff / CONFIG.ratePerMonth) : 0;
+  
+  const stdBmrMin = gender === 'female' ? 1200 : 1500;
+  const stdBwMin = gender === 'female' ? 50 : 60;
+  
   return { 
     weight, mode, diff, months, weeks: months * 4, idealMin, idealMax, bmi, bmiCat: bmiCategory(bmi), 
     fatMass: weight * bodyfat / 100, 
     muscleRatio: muscle / weight * 100,
     bmr,
-    bodywater
+    bodywater,
+    stdBmrMin,
+    stdBwMin
   };
 }
 
@@ -905,8 +929,16 @@ function render() {
 
   dom.fm.textContent = fmt1(r.fatMass); 
   dom.mr.textContent = fmt1(r.muscleRatio);
+  
   dom.bmrRes.textContent = Math.round(r.bmr);
+  const bmrIsGood = r.bmr >= r.stdBmrMin;
+  dom.bmrStd.textContent = fill(t.std_bmr, { min: r.stdBmrMin });
+  dom.bmrStd.className = 'm-std ' + (bmrIsGood ? 'good' : 'bad');
+
   dom.bwRes.textContent = fmt1(r.bodywater);
+  const bwIsGood = r.bodywater >= r.stdBwMin;
+  dom.bwStd.textContent = fill(t.std_bw, { min: r.stdBwMin });
+  dom.bwStd.className = 'm-std ' + (bwIsGood ? 'good' : 'bad');
 }
 
 function pulseCard(field) {
