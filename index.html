@@ -4,19 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#10b981">
 <meta name="description" content="输入身高、体重、体脂率与肌肉量，快速评估体重状态与达标时间。">
+<meta name="theme-color" content="#10b981">
 <meta name="format-detection" content="telephone=no">
-
-<!-- PWA: iOS 专属优化 -->
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="健康助手">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='1' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M256 384c-8 0-15-3-21-9l-96-96c-30-30-30-78 0-108s78-30 108 0l9 9 9-9c30-30 78-30 108 0s30 78 0 108l-96 96c-6 6-13 9-21 9z' fill='%23ffffff' opacity='.95'/%3E%3C/svg%3E">
-
-<!-- PWA: Web App Manifest (内嵌 Base64) -->
-<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoi5oiR5L+h55Sf5L6L5L+h5oGv5ZyoIiwic2hvcnRfbmFtZSI6IuS4reaWh+S4reWcqCIsInN0YXJ0X3VybCI6Ii4vIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2Y0ZjZmOSIsInRoZW1lX2NvbG9yIjoiIzEwYjk4MSIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQiLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA1MTIgNTEyJyUzRSUzQ2RlZnMlM0UlM0NsaW5lYXJHcmFkaWVudCBpZD0nZycgeDE9JzAnIHkxPScwJyB4Mj0nMScgeTI9JzEnJTNFJTNDc3RvcCBvZmZzZXQ9JzAnIHN0b3AtY29sb3I9JyUyMzM0ZDM5OSclMkYlM0UlM0NzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nJTIzMDU5NjY5JyUyRiUzRSUzQy9saW5lYXJHcmFkaWVudCUzRSUzQy9kZWZzJTNFJTNDcmVjdCB3aWR0aD0nNTEyJyBoZWlnaHQ9JzUxMicgcng9JzExMicgZmlsbD0ndXJsKCUyM2cpJyUyRiUzRSUzQ3BhdGggZD0nTTI1NiAzODRjLTggMC0xNS0zLTIxLTlsLTk2LTk2Yy0zMC0zMC0zMC03OCAwLTEwOHM3OC0zMCAxMDggMGw5IDkgOS05YzMwLTMwIDc4LTMwIDEwOCAwczMwIDc4IDAgMTA4bC05NiA5NmMtNiA2LTEzIDktMjEgOXonIGZpbGw9JyUyM2ZmZmZmZicgb3BhY2l0eT0nLjk1JyUyRiUzRSUzQy9zdmclM0UiLCJzaXplcyI6IjUxMng1MTIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCIsInB1cnBvc2UiOiJhbnkgbWFza2FibGUifV19">
-
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='1' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M256 384c-8 0-15-3-21-9l-96-96c-30-30-30-78 0-108s78-30 108 0l9 9 9-9c30-30 78-30 108 0s30 78 0 108l-96 96c-6 6-13 9-21 9z' fill='%23ffffff' opacity='.95'/%3E%3C/svg%3E">
 <title>智能健康分析助手 · Smart Health Analyzer</title>
 <script>
@@ -129,6 +121,12 @@
   .btitle strong { font-size: 15px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .btitle small { font-size: 10.5px; font-weight: 600; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bacts { display: flex; gap: 4px; align-items: center; }
+  
+  /* User Profile in Header */
+  .user-info { display: flex; align-items: center; gap: 8px; margin-right: 4px; padding-right: 8px; border-right: 1px solid var(--line); }
+  .user-avatar { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); object-fit: cover; background: var(--card2); }
+  .user-name { font-size: 13px; font-weight: 700; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx); }
+
   .ibtn {
     display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
     color: var(--mut); transition: background .18s, color .18s, transform .12s;
@@ -163,6 +161,28 @@
   }
   .view-container[hidden] { display: none; }
   @keyframes viewIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Login View Styles */
+  .login-view {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 32px 24px; height: 100%;
+  }
+  .login-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--rL);
+    box-shadow: var(--sh); padding: 32px 24px; width: 100%; max-width: 360px;
+    transition: var(--tr);
+  }
+  .login-icon {
+    width: 64px; height: 64px; margin: 0 auto 24px; border-radius: 16px;
+    display: grid; place-items: center; color: #fff;
+    background: linear-gradient(140deg, #34d399, #059669);
+    box-shadow: 0 8px 20px -8px var(--brG);
+  }
+  .login-icon svg { width: 32px; height: 32px; }
+  .login-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; color: var(--tx); }
+  .login-sub { font-size: 14px; color: var(--mut); margin-bottom: 32px; line-height: 1.5; }
+  .login-privacy { font-size: 11px; color: var(--mut); margin-top: 20px; line-height: 1.4; opacity: 0.8; }
+  #googleFallbackContainer { margin-top: 16px; display: flex; justify-content: center; }
 
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--rL); box-shadow: var(--sh); padding: 14px; transition: var(--tr); }
   .form { display: flex; flex-direction: column; gap: 12px; }
@@ -200,30 +220,13 @@
   .segb:hover { color: var(--tx); }
   .segb.on, .segb:has(input:checked) { background: var(--brSf); color: var(--brI); box-shadow: inset 0 0 0 1.5px var(--br); }
   
-  .acts { 
-    display: flex; 
-    flex-direction: column; 
-    gap: 12px; 
-    margin-top: 8px;
-    width: 100%;
-    max-width: 320px;
-    margin-left: auto;
-    margin-right: auto;
-  }
+  .acts { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; width: 100%; max-width: 320px; margin-left: auto; margin-right: auto; }
   
   .btn {
-    width: 100%; 
-    padding: 16px 24px; 
-    border: 1.5px solid transparent; 
-    border-radius: var(--rS);
-    font-size: 16px; 
-    font-weight: 700; 
-    letter-spacing: .01em;
+    width: 100%; padding: 16px 24px; border: 1.5px solid transparent; border-radius: var(--rS);
+    font-size: 16px; font-weight: 700; letter-spacing: .01em;
     transition: transform .16s, background .18s, box-shadow .18s, color .18s, border-color .18s, filter .18s;
-    min-height: 52px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    min-height: 52px; display: flex; align-items: center; justify-content: center;
   }
   .btn:active { transform: translateY(1px) scale(.98); }
   .bp { background: var(--brS); color: #fff; box-shadow: 0 8px 20px -10px var(--brG); }
@@ -433,6 +436,13 @@
       </div>
     </div>
     <div class="bacts">
+      <div class="user-info" id="userInfo" hidden>
+        <img id="userAvatar" class="user-avatar" src="" alt="User">
+        <span id="userName" class="user-name"></span>
+      </div>
+      <button type="button" class="ibtn" id="signOutBtn" hidden aria-label="Sign out" title="Sign out">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
       <button type="button" class="ibtn" id="lang" aria-label="Switch language">
         <svg viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="9"/>
@@ -447,7 +457,29 @@
   </header>
   
   <main class="body" id="body">
-    <div class="view-container" id="formView">
+    <!-- Login View -->
+    <div class="view-container login-view" id="loginView">
+      <div class="login-card">
+        <div class="login-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>
+          </svg>
+        </div>
+        <h2 class="login-title" data-i="login_title">欢迎使用</h2>
+        <p class="login-sub" data-i="login_subtitle">请登录以访问您的智能健康分析助手</p>
+        
+        <!-- Google Sign-In Button Container -->
+        <div id="g_id_signin" style="display: flex; justify-content: center; margin-bottom: 8px;"></div>
+        <div id="googleFallbackContainer" hidden>
+          <p style="font-size: 12px; color: var(--mut);">If the prompt doesn't appear, <button type="button" id="showPromptBtn" style="color: var(--brI); text-decoration: underline; background: none; border: none; font: inherit; cursor: pointer;">click here</button> to sign in.</p>
+        </div>
+        
+        <p class="login-privacy" data-i="login_privacy">您的健康数据仅在本地浏览器中处理，我们不会上传或存储您的身体指标。</p>
+      </div>
+    </div>
+
+    <!-- 表单视图 -->
+    <div class="view-container" id="formView" hidden>
       <div class="card">
         <form class="form" id="form" novalidate>
           <div class="fh">
@@ -488,9 +520,11 @@
       </div>
     </div>
 
+    <!-- 结果视图 -->
     <div class="view-container" id="resultView" hidden>
       <div class="sbar" id="sbar" hidden></div>
       
+      <!-- 1. BMI 卡片 -->
       <div class="bh" id="bh" data-cat="normal">
         <div class="bhh">
           <div><div class="bhl" data-i="bmi_label">BMI</div><div class="bhn" id="bhn">0.0</div></div>
@@ -505,11 +539,13 @@
         </div>
       </div>
 
+      <!-- 2. 标准体重区间 -->
       <div class="m-ideal" id="ci">
         <span class="ml" data-i="lbl_ideal_label">标准体重区间</span>
         <div class="mv"><span id="ir">0.0 – 0.0</span><span class="mu">kg</span></div>
       </div>
 
+      <!-- 3. 行动指南合并卡片 -->
       <div class="action-card" id="actionCard" data-s="ok">
         <div class="ac-top">
           <div class="ac-icon">
@@ -538,6 +574,7 @@
         <div class="ac-footer" id="gs"></div>
       </div>
 
+      <!-- 4. 身体成分 -->
       <div class="mt">
         <div class="m v" id="cf"><span class="ml" data-i="lbl_fat_label">体脂重量</span><span class="mv"><span id="fm">0.0</span><span class="mu">kg</span></span></div>
         <div class="m c" id="cm"><span class="ml" data-i="lbl_muscle_result">肌肉率</span><span class="mv"><span id="mr">0.0</span><span class="mu">%</span></span></div>
@@ -549,27 +586,6 @@
 </div>
 
 <script type="module">
-/* ============================================================
- * PWA: Service Worker 注册 (使用 Blob URL 保持单文件)
- * ============================================================ */
-const swCode = `
-  const CACHE_NAME = 'health-analyzer-v1';
-  self.addEventListener('install', (e) => {
-    self.skipWaiting();
-    e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll([location.href])));
-  });
-  self.addEventListener('activate', (e) => {
-    e.waitUntil(clients.claim());
-  });
-  self.addEventListener('fetch', (e) => {
-    e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
-  });
-`;
-if ('serviceWorker' in navigator) {
-  const blob = new Blob([swCode], { type: 'application/javascript' });
-  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(console.error);
-}
-
 /* ============================================================
  * § 1  配置常量
  * ============================================================ */
@@ -603,6 +619,8 @@ const I18N = {
   zh: {
     title: '智能健康分析助手', subtitle: '输入数据，精准评估',
     theme_light: '切换到浅色模式', theme_dark: '切换到深色模式',
+    login_title: '欢迎使用', login_subtitle: '请登录以访问您的智能健康分析助手',
+    login_privacy: '您的健康数据仅在本地浏览器中处理，我们不会上传或存储您的身体指标。',
     form_title: '你的身体数据', form_hint: '全部为必填',
     lbl_gender: '性别', lbl_female: '女性', lbl_male: '男性',
     lbl_height: '身高', lbl_weight: '当前体重', lbl_bodyfat: '体脂率', lbl_muscle: '肌肉量',
@@ -625,6 +643,8 @@ const I18N = {
   en: {
     title: 'Smart Health Analyzer', subtitle: 'Accurate health assessment',
     theme_light: 'Switch to light mode', theme_dark: 'Switch to dark mode',
+    login_title: 'Welcome', login_subtitle: 'Please sign in to access your Smart Health Analyzer',
+    login_privacy: 'Your health data is processed locally in your browser. We do not upload or store your body metrics.',
     form_title: 'Your Body Data', form_hint: 'All fields required',
     lbl_gender: 'Gender', lbl_female: 'Female', lbl_male: 'Male',
     lbl_height: 'Height', lbl_weight: 'Weight', lbl_bodyfat: 'Body Fat', lbl_muscle: 'Muscle',
@@ -653,10 +673,12 @@ const $  = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const dom = {
   bar: $('#bar'), theme: $('#theme'), lang: $('#lang'), body: $('#body'),
-  formView: $('#formView'), resultView: $('#resultView'),
+  loginView: $('#loginView'), formView: $('#formView'), resultView: $('#resultView'),
+  userInfo: $('#userInfo'), userAvatar: $('#userAvatar'), userName: $('#userName'),
+  signOutBtn: $('#signOutBtn'), showPromptBtn: $('#showPromptBtn'),
   form: $('#form'), err: $('#err'), clear: $('#clear'), backToForm: $('#backToForm'),
   height: $('#height'), weight: $('#weight'), bodyfat: $('#bodyfat'), muscle: $('#muscle'),
-  sbar: $('#sbar'),
+  sbar: $('#sbar'), googleFallbackContainer: $('#googleFallbackContainer'),
   bh: $('#bh'), bhn: $('#bhn'), bhc: $('#bhc'), bhr: $('#bhr'), bsm: $('#bsm'),
   actionCard: $('#actionCard'), stt: $('#stt'), stsub: $('#stsub'),
   acDataGrid: $('#acDataGrid'), gw: $('#gw'), gt: $('#gt'), gs: $('#gs'),
@@ -667,8 +689,19 @@ const fieldInputs = { height: dom.height, weight: dom.weight, bodyfat: dom.bodyf
 /* ============================================================
  * § 4  应用状态
  * ============================================================ */
-const state = { lang: 'zh', theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', values: null, result: null };
-try { const savedLang = localStorage.getItem('sha-lang'); if (savedLang === 'zh' || savedLang === 'en') state.lang = savedLang; } catch {}
+const state = { 
+  lang: 'zh', 
+  theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', 
+  user: null, // { name, email, picture }
+  values: null, 
+  result: null 
+};
+try { 
+  const savedLang = localStorage.getItem('sha-lang'); 
+  if (savedLang === 'zh' || savedLang === 'en') state.lang = savedLang; 
+  const savedUser = localStorage.getItem('sha-user');
+  if (savedUser) state.user = JSON.parse(savedUser);
+} catch {}
 
 /* ============================================================
  * § 5  工具函数
@@ -679,8 +712,98 @@ const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? '
 const haptic = (pattern = 8) => { try { navigator.vibrate?.(pattern); } catch {} };
 const shake = el => el.animate([{ translate: '0' }, { translate: '-4px' }, { translate: '4px' }, { translate: '0' }], { duration: 280, easing: 'ease-in-out' });
 
+// Decode Google JWT
+function decodeJwtResponse(token) {
+  const base64Url = token.split('.')[1];
+  const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+  const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+  }).join(''));
+  return JSON.parse(jsonPayload);
+}
+
 /* ============================================================
- * § 6  业务计算
+ * § 6  认证管理 (Google Sign-In)
+ * ============================================================ */
+function initGoogleAuth() {
+  if (typeof google === 'undefined' || !google.accounts) {
+    setTimeout(initGoogleAuth, 100);
+    return;
+  }
+  
+  // ⚠️ REPLACE 'YOUR_GOOGLE_CLIENT_ID' WITH YOUR ACTUAL GOOGLE CLOUD CLIENT ID
+  google.accounts.id.initialize({
+    client_id: 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com',
+    callback: handleGoogleCredential,
+    auto_select: true, // Keeps user signed in if they haven't explicitly signed out
+    cancel_on_tap_outside: false
+  });
+
+  if (state.user) {
+    showApp();
+  } else {
+    showLogin();
+    // Try One Tap first
+    google.accounts.id.prompt((notification) => {
+      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+        dom.googleFallbackContainer.hidden = false;
+      }
+    });
+    
+    // Render fallback button
+    google.accounts.id.renderButton(
+      document.getElementById('g_id_signin'),
+      { theme: state.theme === 'dark' ? 'filled_black' : 'outline', size: 'large', width: '100%', text: 'signin_with' }
+    );
+  }
+}
+
+function handleGoogleCredential(response) {
+  const payload = decodeJwtResponse(response.credential);
+  state.user = {
+    name: payload.name,
+    email: payload.email,
+    picture: payload.picture
+  };
+  localStorage.setItem('sha-user', JSON.stringify(state.user));
+  showApp();
+}
+
+function signOut() {
+  haptic();
+  state.user = null;
+  state.values = null;
+  state.result = null;
+  localStorage.removeItem('sha-user');
+  
+  // Tell Google not to auto-select next time
+  if (typeof google !== 'undefined' && google.accounts) {
+    google.accounts.id.disableAutoSelect();
+  }
+  
+  showLogin();
+}
+
+function showApp() {
+  dom.loginView.hidden = true;
+  dom.userInfo.hidden = false;
+  dom.signOutBtn.hidden = false;
+  dom.userAvatar.src = state.user.picture;
+  dom.userName.textContent = state.user.name;
+  showForm();
+}
+
+function showLogin() {
+  dom.loginView.hidden = false;
+  dom.userInfo.hidden = true;
+  dom.signOutBtn.hidden = true;
+  dom.formView.hidden = true;
+  dom.resultView.hidden = true;
+  dom.googleFallbackContainer.hidden = true;
+}
+
+/* ============================================================
+ * § 7  业务计算
  * ============================================================ */
 function idealWeightRange(heightCm, gender) {
   const h = Math.min(190, Math.max(140, heightCm));
@@ -707,7 +830,7 @@ function analyze({ gender, height, weight, bodyfat, muscle }) {
 }
 
 /* ============================================================
- * § 7  表单校验
+ * § 8  表单校验
  * ============================================================ */
 function syncForm() {
   const v = state.values; if (!v) return;
@@ -733,18 +856,21 @@ function readForm() {
 }
 
 /* ============================================================
- * § 8  视图切换与结果渲染
+ * § 9  视图切换与结果渲染
  * ============================================================ */
 function showResult() { dom.formView.hidden = true; dom.resultView.hidden = false; buildChipBar(); render(); haptic(12); }
 function showForm() { dom.resultView.hidden = true; dom.formView.hidden = false; haptic(8); }
 
 function render() {
   const r = state.result; if (!r) return; const t = I18N[state.lang];
+
   dom.bh.dataset.cat = r.bmiCat; dom.bhn.textContent = fmt1(r.bmi);
   dom.bhc.textContent = t[`bmi_${r.bmiCat}`]; dom.bhr.textContent = t[`bmi_range_${r.bmiCat}`];
   const [scaleMin, scaleMax] = CONFIG.bmiScale;
   dom.bsm.style.left = `${Math.min(97, Math.max(3, (r.bmi - scaleMin) / (scaleMax - scaleMin) * 100))}%`;
+
   dom.ir.textContent = `${fmt1(r.idealMin)} – ${fmt1(r.idealMax)}`;
+
   dom.actionCard.dataset.s = r.mode;
   dom.stt.textContent = t[`status_${r.mode}`];
   dom.stsub.textContent = fill(t[`status_${r.mode}_sub`], { w: fmt1(r.weight), d: fmt1(r.diff) });
@@ -758,6 +884,7 @@ function render() {
     dom.gt.textContent = String(r.months);
     dom.gs.textContent = fill(t.time_sub_weeks, { weeks: r.weeks });
   }
+
   dom.fm.textContent = fmt1(r.fatMass); dom.mr.textContent = fmt1(r.muscleRatio);
 }
 
@@ -767,7 +894,7 @@ function pulseCard(field) {
 }
 
 /* ============================================================
- * § 9  数据胶囊条 & 内联编辑
+ * § 10  数据胶囊条 & 内联编辑
  * ============================================================ */
 function chipContentHTML(field) {
   const t = I18N[state.lang]; const v = state.values;
@@ -826,7 +953,7 @@ function activateChip(chip) {
 }
 
 /* ============================================================
- * § 10  主题 / 语言
+ * § 11  主题 / 语言
  * ============================================================ */
 function syncThemeMeta() {
   const t = I18N[state.lang]; const label = state.theme === 'dark' ? t.theme_light : t.theme_dark;
@@ -843,7 +970,7 @@ function setLang(lang) { if (lang === state.lang) return; state.lang = lang; try
 function setTheme(theme) { state.theme = theme; document.documentElement.dataset.theme = theme; try { localStorage.setItem('sha-theme', theme); } catch {} syncThemeMeta(); }
 
 /* ============================================================
- * § 11  事件绑定
+ * § 12  事件绑定
  * ============================================================ */
 dom.form.addEventListener('submit', e => { e.preventDefault(); const values = readForm(); if (!values) return; state.values = values; state.result = analyze(values); showResult(); });
 function clearAll() { document.activeElement?.blur?.(); for (const key of FIELD_ORDER) fieldInputs[key].value = ''; $('input[name=gender][value=female]').checked = true; clearErrors(); state.values = null; state.result = null; dom.sbar.replaceChildren(); dom.sbar.hidden = true; showForm(); haptic(10); }
@@ -852,12 +979,18 @@ dom.sbar.addEventListener('click', e => { if (e.target.closest('.ed')) return; c
 dom.sbar.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const chip = e.target.closest('.chip'); if (!chip || e.target.closest('.ed')) return; e.preventDefault(); activateChip(chip); });
 dom.lang.addEventListener('click', () => { haptic(); setLang(state.lang === 'zh' ? 'en' : 'zh'); });
 dom.theme.addEventListener('click', () => { haptic(); setTheme(state.theme === 'dark' ? 'light' : 'dark'); });
+dom.signOutBtn.addEventListener('click', signOut);
+dom.showPromptBtn.addEventListener('click', () => { 
+  if (typeof google !== 'undefined' && google.accounts) {
+    google.accounts.id.prompt();
+  }
+});
 for (const key of FIELD_ORDER) { const input = fieldInputs[key]; input.addEventListener('input', () => { input.classList.remove('bad'); input.removeAttribute('aria-invalid'); dom.err.hidden = true; }); }
 
 /* ============================================================
- * § 12  初始化
+ * § 13  初始化
  * ============================================================ */
-syncThemeMeta(); applyI18n(); showForm();
+syncThemeMeta(); applyI18n(); initGoogleAuth();
 </script>
 </body>
 </html>
