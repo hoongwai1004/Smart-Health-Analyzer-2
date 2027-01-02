@@ -122,9 +122,10 @@
   .btitle small { font-size: 10.5px; font-weight: 600; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bacts { display: flex; gap: 4px; align-items: center; }
   
-  .user-info { display: flex; align-items: center; gap: 8px; margin-right: 4px; padding-right: 8px; border-right: 1px solid var(--line); }
-  .user-avatar { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); object-fit: cover; background: var(--card2); }
-  .user-name { font-size: 13px; font-weight: 700; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx); }
+  .user-info { display: flex; align-items: center; margin-right: 4px; }
+  .user-avatar { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--line); object-fit: cover; background: var(--card2); cursor: pointer; transition: transform .15s, border-color .15s; }
+  .user-avatar:hover { border-color: var(--br); transform: scale(1.05); }
+  .user-avatar:active { transform: scale(.95); }
 
   .ibtn {
     display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
@@ -455,7 +456,6 @@
     <div class="bacts">
       <div class="user-info" id="userInfo" hidden>
         <img id="userAvatar" class="user-avatar" src="" alt="User">
-        <span id="userName" class="user-name"></span>
       </div>
       <button type="button" class="ibtn" id="signOutBtn" hidden aria-label="Sign out" title="Sign out">
         <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
@@ -732,7 +732,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const dom = {
   bar: $('#bar'), theme: $('#theme'), lang: $('#lang'), body: $('#body'),
   loginView: $('#loginView'), formView: $('#formView'), resultView: $('#resultView'),
-  userInfo: $('#userInfo'), userAvatar: $('#userAvatar'), userName: $('#userName'),
+  userInfo: $('#userInfo'), userAvatar: $('#userAvatar'),
   signOutBtn: $('#signOutBtn'), showPromptBtn: $('#showPromptBtn'),
   form: $('#form'), err: $('#err'), clear: $('#clear'), backToForm: $('#backToForm'),
   height: $('#height'), weight: $('#weight'), bodyfat: $('#bodyfat'), muscle: $('#muscle'), bmr: $('#bmr'), bodywater: $('#bodywater'),
@@ -841,7 +841,7 @@ function showApp() {
   dom.userInfo.hidden = false;
   dom.signOutBtn.hidden = false;
   dom.userAvatar.src = state.user.picture;
-  dom.userName.textContent = state.user.name;
+  dom.userAvatar.alt = state.user.name || 'User';
   showForm();
 }
 
