@@ -130,6 +130,12 @@
     display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
     color: var(--mut); transition: background .18s, color .18s, transform .12s;
   }
+  .ibtn.lang-btn {
+    width: 46px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
   .ibtn:hover { color: var(--brI); background: var(--brSf); }
   .ibtn:active { transform: scale(.92); }
   .ibtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -454,12 +460,7 @@
       <button type="button" class="ibtn" id="signOutBtn" hidden aria-label="Sign out" title="Sign out">
         <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
       </button>
-      <button type="button" class="ibtn" id="lang" aria-label="Switch language">
-        <svg viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9"/>
-          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
-        </svg>
-      </button>
+      <button type="button" class="ibtn lang-btn" id="lang" aria-label="Switch language">ZH</button>
       <button type="button" class="ibtn" id="theme" aria-label="Toggle theme" aria-pressed="false">
         <svg class="imoon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="isun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
@@ -639,6 +640,8 @@ const FIELD_META = {
   bodywater: { min: 10, max: 80, step: .1, unit: '%', i18n: 'lbl_bodywater', valid: v => v >= 10 && v <= 80 },
 };
 const FIELD_ORDER = ['height', 'weight', 'bodyfat', 'muscle', 'bmr', 'bodywater'];
+const LANGUAGES = ['zh', 'en', 'ms'];
+const LANG_LABELS = { zh: 'ZH', en: 'EN', ms: 'MS' };
 
 const I18N = {
   zh: {
@@ -695,6 +698,33 @@ const I18N = {
     goal_weight_label: 'Weight to Change', goal_time_label: 'Estimated Time',
     time_unit_months: 'months', time_sub_weeks: '≈ {weeks} weeks', time_ok: 'On target — keep it up',
   },
+  ms: {
+    title: 'Pembantu Analisis Kesihatan Pintar', subtitle: 'Masukkan data, penilaian tepat',
+    theme_light: 'Tukar ke mod terang', theme_dark: 'Tukar ke mod gelap',
+    login_title: 'Selamat Datang', login_subtitle: 'Sila log masuk untuk mengakses Pembantu Analisis Kesihatan Pintar anda',
+    login_privacy: 'Data kesihatan anda diproses secara tempatan dalam pelayar anda. Kami tidak memuat naik atau menyimpan metrik badan anda.',
+    form_title: 'Data Badan Anda', form_hint: 'Semua medan diperlukan',
+    lbl_gender: 'Jantina', lbl_female: 'Wanita', lbl_male: 'Lelaki',
+    lbl_height: 'Ketinggian', lbl_weight: 'Berat Semasa', lbl_bodyfat: 'Peratusan Lemak Badan', lbl_muscle: 'Jisim Otot', lbl_bmr: 'Kadar Metabolisme Asas (BMR)', lbl_bodywater: 'Air Badan',
+    ph_height: '165', ph_weight: '60.5', ph_bodyfat: '20.5', ph_muscle: '35.5', ph_bmr: '1400', ph_bodywater: '55.5',
+    btn_calc: 'Mula Analisis', btn_clear: 'Kosongkan Data', btn_edit_full: 'Edit Semula Data',
+    btn_cancel: 'Batal', btn_confirm: 'Sahkan', edit_hint: 'Sentuh mana-mana nilai untuk mengedit',
+    err_height: 'Sila masukkan ketinggian antara 140 dan 190 cm.', err_weight: 'Sila masukkan berat yang sah (lebih besar daripada 0).',
+    err_bodyfat: 'Sila masukkan peratusan lemak badan antara 1 dan 75.', err_muscle: 'Sila masukkan jisim otot yang sah (lebih besar daripada 0).',
+    err_muscle_big: 'Jisim otot tidak boleh sama atau lebih besar daripada jumlah berat badan.', err_bmr: 'Sila masukkan BMR antara 500 dan 5000 kcal.', err_bodywater: 'Sila masukkan peratusan air badan antara 10 dan 80.',
+    err_range: 'Masukkan nilai antara {min} dan {max} {unit}.',
+    bmi_label: 'BMI', bmi_under: 'Kurang Berat Badan', bmi_normal: 'Normal', bmi_over: 'Lebih Berat Badan', bmi_obese: 'Obesiti',
+    bmi_short_under: 'Kurus', bmi_short_normal: 'Normal', bmi_short_over: 'Gemuk', bmi_short_obese: 'Obesiti',
+    bmi_range_under: 'Bawah 18.5', bmi_range_normal: '18.5 – 25', bmi_range_over: '25 – 30', bmi_range_obese: 'Atas 30',
+    status_lose: 'Perlu Kurangkan Berat Badan', status_gain: 'Perlu Tambahkan Berat Badan', status_ok: 'Berat Badan Dalam Julat Sihat',
+    status_lose_sub: 'Melebihi had atas yang sihat', status_gain_sub: 'Di bawah had bawah yang sihat',
+    status_ok_sub: 'Pada masa ini {w} kg — dalam julat sihat, teruskan',
+    lbl_fat_label: 'Jisim Lemak', lbl_muscle_result: 'Nisbah Otot', lbl_ideal_label: 'Julat Berat Ideal',
+    lbl_bmr_result: 'BMR', lbl_bodywater_result: 'Air Badan',
+    std_bmr: 'Standard min: {min} kcal', std_bw: 'Standard min: {min}%',
+    goal_weight_label: 'Berat untuk Diubah', goal_time_label: 'Anggaran Masa',
+    time_unit_months: 'bulan', time_sub_weeks: '≈ {weeks} minggu', time_ok: 'Sudah mencapai sasaran — teruskan',
+  }
 };
 
 const $  = (sel, root = document) => root.querySelector(sel);
@@ -724,7 +754,7 @@ const state = {
 };
 try { 
   const savedLang = localStorage.getItem('sha-lang'); 
-  if (savedLang === 'zh' || savedLang === 'en') state.lang = savedLang; 
+  if (LANGUAGES.includes(savedLang)) state.lang = savedLang; 
   const savedUser = localStorage.getItem('sha-user');
   if (savedUser) state.user = JSON.parse(savedUser);
 } catch {}
@@ -803,7 +833,7 @@ function signOut() {
   }
   
   showLogin();
-  renderGoogleButton(); // 🔧 重新渲染 Google 登录按钮
+  renderGoogleButton();
 }
 
 function showApp() {
@@ -1001,19 +1031,18 @@ function syncThemeMeta() {
   const meta = $('meta[name=theme-color]'); if (meta) meta.content = state.theme === 'dark' ? '#0b1220' : '#10b981';
 }
 function applyI18n() {
-  const t = I18N[state.lang]; document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  const t = I18N[state.lang]; document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : (state.lang === 'ms' ? 'ms' : 'en');
   for (const el of $$('[data-i]')) { const text = t[el.dataset.i]; if (text != null) el.textContent = text; }
   for (const el of $$('[data-ph]')) { const text = t[el.dataset.ph]; if (text != null) el.placeholder = text; }
+  dom.lang.textContent = LANG_LABELS[state.lang];
   syncThemeMeta(); if (state.values && !dom.resultView.hidden) buildChipBar();
 }
-function setLang(lang) { if (lang === state.lang) return; state.lang = lang; try { localStorage.setItem('sha-lang', lang); } catch {} applyI18n(); if (state.result && !dom.resultView.hidden) render(); }
-function setTheme(theme) { 
-  state.theme = theme; 
-  document.documentElement.dataset.theme = theme; 
-  try { localStorage.setItem('sha-theme', theme); } catch {} 
-  syncThemeMeta(); 
-  // 🔧 切换主题时重新渲染 Google 按钮以适配新主题
-  if (!state.user) renderGoogleButton();
+function setLang(lang) { 
+  if (lang === state.lang) return; 
+  state.lang = lang; 
+  try { localStorage.setItem('sha-lang', lang); } catch {} 
+  applyI18n(); 
+  if (state.result && !dom.resultView.hidden) render(); 
 }
 
 dom.form.addEventListener('submit', e => { e.preventDefault(); const values = readForm(); if (!values) return; state.values = values; state.result = analyze(values); showResult(); });
@@ -1021,7 +1050,15 @@ function clearAll() { document.activeElement?.blur?.(); for (const key of FIELD_
 dom.clear.addEventListener('click', clearAll); dom.backToForm.addEventListener('click', showForm);
 dom.sbar.addEventListener('click', e => { if (e.target.closest('.ed')) return; const chip = e.target.closest('.chip'); if (chip) activateChip(chip); });
 dom.sbar.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const chip = e.target.closest('.chip'); if (!chip || e.target.closest('.ed')) return; e.preventDefault(); activateChip(chip); });
-dom.lang.addEventListener('click', () => { haptic(); setLang(state.lang === 'zh' ? 'en' : 'zh'); });
+
+// 循环切换语言: ZH -> EN -> MS -> ZH
+dom.lang.addEventListener('click', () => { 
+  haptic(); 
+  const currentIndex = LANGUAGES.indexOf(state.lang);
+  const nextIndex = (currentIndex + 1) % LANGUAGES.length;
+  setLang(LANGUAGES[nextIndex]); 
+});
+
 dom.theme.addEventListener('click', () => { haptic(); setTheme(state.theme === 'dark' ? 'light' : 'dark'); });
 dom.signOutBtn.addEventListener('click', signOut);
 dom.showPromptBtn.addEventListener('click', () => { 
@@ -1030,6 +1067,14 @@ dom.showPromptBtn.addEventListener('click', () => {
   }
 });
 for (const key of FIELD_ORDER) { const input = fieldInputs[key]; input.addEventListener('input', () => { input.classList.remove('bad'); input.removeAttribute('aria-invalid'); dom.err.hidden = true; }); }
+
+function setTheme(theme) { 
+  state.theme = theme; 
+  document.documentElement.dataset.theme = theme; 
+  try { localStorage.setItem('sha-theme', theme); } catch {} 
+  syncThemeMeta(); 
+  if (!state.user) renderGoogleButton();
+}
 
 syncThemeMeta(); applyI18n(); initGoogleAuth();
 </script>
